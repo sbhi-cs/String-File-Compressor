@@ -25,6 +25,7 @@ void countletters(std::string input, std::vector<letter> &letters);
 treenode* findsmallesttreenode(std::vector<treenode*> treenodestorage, treenode* merge1, treenode* merge2);
 void gettreevalues(treenode* currnode, std::string &bitvalue, std::unordered_map<char, std::string> &codes);
 std::string encode(std::string input, std::unordered_map<char, std::string> codes);
+std::string decode(std::string encodedstring, std::unordered_map<std::string, char> decodes);
 
 
 int main(void)
@@ -94,15 +95,19 @@ int main(void)
         if(treenodestorage.size() <= 0)
         {
             std::cout << "Not enough values to make the tree\n"; // when no values just do this
-            return 0; // maybe add a different return value for this input error? maybe 2
+            return 2;
         }
+        else if(treenodestorage.size() == 1) // if theres only one value
+        {
+            rootnode = treenodestorage[0]; // make that the rootnode
+        } // PT1 OF THE FIX OF THE EDGE CAES (1 CHAR)
         treemade = true;
         // if theres just one or no values to make the tree with set treemade to true
     }
 
     while(!treemade) // while tree isn't fully made yet
     {
-        bool onenodeleft = false;
+        bool onenodeleft = false; // do i ever even use this?
 
         treenode* merge1 = nullptr;
         treenode* merge2 = nullptr; // creates 2 treenodes which will be the 2 lowest valued ones in the array to merge
@@ -158,7 +163,6 @@ int main(void)
             break;
         }
     }
-    // FIX EDGE CASE WHERE THERE IS ONLY ONE CHARACTER INPUT BECAUSE NOTHING HAPPENS IN THAT SCENARIO AND TREE IS NEVER MADE
 
     std::string bitvalue; // string that will hold the bit code of a node when going down the tree
     std::unordered_map<char, std::string> codes; // hashmap that saves the char (as a key) and the code (string)
@@ -166,8 +170,16 @@ int main(void)
     // string might change to packed bits later
     // hashmap is also whats used to encode afterwards and print
 
-    
-    gettreevalues(rootnode, bitvalue, codes);
+    if(treenodestorage.size() == 1 && rootnode == treenodestorage[0]) // incase theres only one char (root node)
+    {
+        codes.insert({treenodestorage[0]->character, "0"}); 
+        // puts the only character into the hashmap with the shortest huffman value
+        // i can do this manually since theres only one thing to input, and its always treenodestorage[0] bcoz theres only one char in there!!!
+    } // PT2 OF THE FIX OF EDGE CASE (1 CHAR)
+    else 
+    { // this is if theres actually a tree, call the function
+        gettreevalues(rootnode, bitvalue, codes);
+    }
 
     std::string encodedstring = encode(input, codes); // this guy will hold the encoded string, which we get from encode function
 
@@ -182,20 +194,15 @@ int main(void)
         // item.first and item.second just mean the key and value of codes respectively
     }
 
-    std::string decodebuffer;
-    std::string decodedstring;
-    for(size_t i = 0; i < encodedstring.size(); i++)
-    {
-        decodebuffer.push_back(encodedstring[i]);
-        if(decodes.contains(decodebuffer))
-        {
-            decodedstring.push_back(decodes[decodebuffer]);
-            decodebuffer.clear();
-        }
-    }
+    std::string decodedstring = decode(encodedstring, decodes);
+
     std::cout << decodedstring << "\n";
 
 
+    // don't forget to devlog :DDD
+
+    // BIT PACKING, (maybe also print hashmap key+values for more visual output), README+DELETE USELESS COMMENTS AND GET READY TO SHIP
+    // do in that order specifically
 
 
     // MEMORY FREEING
@@ -322,4 +329,20 @@ std::string encode(std::string input, std::unordered_map<char, std::string> code
         }
     }
     return encoded;
+}
+
+std::string decode(std::string encodedstring, std::unordered_map<std::string, char> decodes)
+{
+    std::string decodebuffer;
+    std::string decodedstring;
+    for(size_t i = 0; i < encodedstring.size(); i++)
+    {
+        decodebuffer.push_back(encodedstring[i]);
+        if(decodes.contains(decodebuffer))
+        {
+            decodedstring.push_back(decodes[decodebuffer]);
+            decodebuffer.clear();
+        }
+    }
+    return decodedstring;
 }
