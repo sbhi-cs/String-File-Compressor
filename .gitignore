@@ -2,12 +2,14 @@
 charcounttest.cpp
 veccounttest.cpp
 stringappendtest.cpp
+bittest.cpp
 
 # Executable files
 charcounttest.exe
 test.exe
 stringcompressor.exe
 stringappendtest.exe
+bittest.exe
 
 # vscode file
 .vscode

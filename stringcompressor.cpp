@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <cstdint>
 #include <vector>
 #include <algorithm>
 #include <unordered_map>
@@ -25,8 +26,6 @@ void countletters(std::string input, std::vector<letter> &letters);
 treenode* findsmallesttreenode(std::vector<treenode*> treenodestorage, treenode* merge1, treenode* merge2);
 void gettreevalues(treenode* currnode, std::string &bitvalue, std::unordered_map<char, std::string> &codes);
 std::string encode(std::string input, std::unordered_map<char, std::string> codes);
-std::string decode(std::string encodedstring, std::unordered_map<std::string, char> decodes);
-
 
 int main(void)
 {
@@ -47,31 +46,6 @@ int main(void)
 
     // PART 2: Creation of Huffman Tree
 
-
-    // HARDCODED TEST - delete before ship
-
-    // treenode leaf1;\
-    leaf1.character = letters[0].character;\
-    leaf1.value = letters[0].frequency; // 2 pointers alr set to nullptr point to nothing since they are leafs\
-    leaf1.ismerged = true;\
-    treenode leaf2;\
-    leaf2.character = letters[1].character;\
-    leaf2.value = letters[1].frequency;\
-    leaf2.ismerged = true;\
-
-    // treenode merge1; // no character since merged value, but will have child values\
-    merge1.childleft = &leaf1;\
-    merge1.childright = &leaf2;\
-    merge1.value = merge1.childleft->value + merge1.childright->value;\
-    
-    // std::cout << "Least common char: " << leaf1.character << " appears " << leaf1.value << " times\n";\
-    std::cout << "Second least common char: " << leaf2.character << " appears " << leaf2.value << " times\n";\
-    std::cout << "First merged node value: " << merge1.value << "\n";\
-
-    // END OF HARDCODED TEST
-    // DELETE WHEN NOT NEEDED WHICH IS AFTER DEBUGGING BEFORE SHIP
-
-
     std::vector<treenode*> treenodestorage; // this guy stores all the tree nodes so they can exist and be referenced properly
     
     for(size_t i = 0; i < letters.size(); i++)
@@ -85,7 +59,7 @@ int main(void)
         // this takes some memory from the heap for temp so we can store in the vector
 
         treenodestorage.push_back(temp);
-    } // IMPORTANT: REMEMBER TO FREE MEMORY LATER/AT THE END OF CODE (done)
+    }
 
     treenode* rootnode;
 
@@ -164,6 +138,8 @@ int main(void)
         }
     }
 
+    // PART 3: GETTING BIT VALUES FROM THE TREE
+
     std::string bitvalue; // string that will hold the bit code of a node when going down the tree
     std::unordered_map<char, std::string> codes; // hashmap that saves the char (as a key) and the code (string)
     std::unordered_map<std::string, char> decodes; // opposite hashmap for decoding rather than encoding
@@ -181,12 +157,45 @@ int main(void)
         gettreevalues(rootnode, bitvalue, codes);
     }
 
+    // PART 4: ENCODING AND COMPRESSION OF THE INPUT
+
+    std::cout << "Compressing...\n"; // purely visual
+
     std::string encodedstring = encode(input, codes); // this guy will hold the encoded string, which we get from encode function
 
-    std::cout << encodedstring << "\n"; // print encoded
+    std::vector<uint8_t> packedbits; // stores all the packed bits
+    int bitcount = 0; // number of total bits (useful for decompressing loop)
+    uint8_t bufferbits = 0; // buffer for the encoding/decoding
+    for(size_t i = 0; i < encodedstring.size(); i++)
+    {
+        bufferbits <<= 1; // shift buffer to the left by 1
+        if(encodedstring[i] == '1')
+        {
+            bufferbits |= 1; // switches the final bit to 1 if the encoded value is 1 (to pack the 1 in it)
+        }
+        bitcount++; // increment bitcount
 
-    // build decode function
-    // abstract later
+        if((bitcount % 8) == 0)
+        {
+            packedbits.push_back(bufferbits);
+            bufferbits = 0;
+            // if the buffer is full, adds it to the packedbits vector, then resets its value
+        }
+    }
+    if(bitcount % 8 != 0)
+    {
+        bufferbits <<= (8 - (bitcount % 8));
+        packedbits.push_back(bufferbits);
+        // gets the rest of the unsaved bits into the vector
+    }
+    bufferbits = 0; // not used again but just being safe and code is cleaner i think
+
+    std::cout << "Code: " << encodedstring << "\n"; // print encoded
+
+    // PART 5: DECOMPRESSING
+
+    std::cout << "Decompressing...\n"; // again, just visual
+
     for(auto item : codes) // loops through every key/val in codes, item stored the current key/val pair its looping over
     {
         decodes.insert({item.second, item.first}); 
@@ -194,23 +203,56 @@ int main(void)
         // item.first and item.second just mean the key and value of codes respectively
     }
 
-    std::string decodedstring = decode(encodedstring, decodes);
+    std::string decodedstring; // = decode(encodedstring, decodes); keep this just in case and delete when shipping if it works with bitwise
+    std::string stringbuffer; // for hashmap lookup
+
+    for(int i = 0; i < bitcount; i++)
+    {
+        bufferbits <<= 1; // i dont even think i need the buffer here (shifts to the left one)
+
+        if((packedbits[i / 8] >> (7 - (i % 8)) & 1) == 1) // isolate bit and checks if its equal to 1
+        {
+            stringbuffer.push_back('1');
+            // save 1 to string buffer
+        }
+        else // if bit is equal to 0
+        {
+            stringbuffer.push_back('0'); // save 0 to stringbuffer
+        }
+
+        if(decodes.contains(stringbuffer)) // checks if current buffer is a key in the hashmap
+        {
+            decodedstring.push_back(decodes[stringbuffer]);
+            stringbuffer.clear();
+            // if so, add a new char to the stringbuffer (value of key), and clear buffer
+        }
+    }
+
+    // PART 6: OUTPUT, MEMORY FREEING, AND PROGRAM QUIT
 
     std::cout << decodedstring << "\n";
 
+    std::string outputvalcheck;
+    std::cout << "Do you want to see all the huffman binary codes for the characters? (Y/N) ";
+    std::cin >> outputvalcheck;
 
-    // don't forget to devlog :DDD
+    if((outputvalcheck[0] == 'y' || outputvalcheck[0] == 'Y') && outputvalcheck.size() == 1)
+    {
+        for(auto item : codes)
+        {
+            std::cout << "Code: " << item.second << " For Character: " << item.first << "\n";
+        }
+    }
 
-    // BIT PACKING, (maybe also print hashmap key+values for more visual output), README+DELETE USELESS COMMENTS AND GET READY TO SHIP
-    // do in that order specifically
-
-
+    std::cout << "Quitting...\n";
     // MEMORY FREEING
     for(size_t i = 0; i < treenodestorage.size(); i++)
     {
         delete treenodestorage[i];
     }
     treenodestorage.clear();
+
+    return 0;
 }
 
 
@@ -329,20 +371,4 @@ std::string encode(std::string input, std::unordered_map<char, std::string> code
         }
     }
     return encoded;
-}
-
-std::string decode(std::string encodedstring, std::unordered_map<std::string, char> decodes)
-{
-    std::string decodebuffer;
-    std::string decodedstring;
-    for(size_t i = 0; i < encodedstring.size(); i++)
-    {
-        decodebuffer.push_back(encodedstring[i]);
-        if(decodes.contains(decodebuffer))
-        {
-            decodedstring.push_back(decodes[decodebuffer]);
-            decodebuffer.clear();
-        }
-    }
-    return decodedstring;
 }
