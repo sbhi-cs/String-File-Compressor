@@ -63,7 +63,7 @@
 * The payout was amazing though, I learned a lot, and got a fully functioning string compressor that operates through bits!
 
 ## How can you access this program?
-* Through the Github release linked here: (insert link here on github)
+* Through the Github release linked here: <https://github.com/sbhi-cs/String-File-Compressor/releases/tag/V1.0>
 * Compatible on Windows, Mac, and Linux
 * Download the correct ZIP file for your Operating System
 * More info on the release page on how to use
@@ -79,9 +79,12 @@
 
 
 ## Next steps
-* Turn this into a full file compressor (TODO)
+* Turn this into a full file compressor
 
 ## Images
-* Add this on github itself
+Image of the compressor in action:
+
+<img width="1317" height="237" alt="image" src="https://github.com/user-attachments/assets/12b6b9fc-c42d-4dd8-9fbe-cfae6af57084" />
+Sorry, this program isn't very photogenic :D
 
 # Hope you find this program cool!
