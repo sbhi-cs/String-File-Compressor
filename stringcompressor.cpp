@@ -244,6 +244,9 @@ int main(void)
         }
     }
 
+    std::cout << "Type anything to quit: ";
+    std::cin >> outputvalcheck;
+
     std::cout << "Quitting...\n";
     // MEMORY FREEING
     for(size_t i = 0; i < treenodestorage.size(); i++)
