@@ -65,8 +65,13 @@
 ## How can you access this program?
 * Through the Github release linked here: <https://github.com/sbhi-cs/String-File-Compressor/releases/tag/V1.0>
 * Compatible on Windows, Mac, and Linux
-* Download the correct ZIP file for your Operating System
-* More info on the release page on how to use
+* Download the correct ZIP file from the release page for your Operating System
+* Unzip the zip file, and run the executable
+     * On Windows: if you get prompted that the executable has been blocked from running, press more info, then run anyways
+     * On Mac:
+          * If the program is blocked from running, go to settings, and privacy and security
+          * Find the notice for the executable file being blocked, and unblock it (I believe it's the option to open anyways)
+          * If there's anything wrong about this, please let me know since I don't use MacOS
 
 ## How to use
 * Just give it a string input
